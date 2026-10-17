@@ -1,3 +1,7 @@
+## 0.4.0
+
+* Add support for `mapTypeControlEnabled`, `fullscreenControlEnabled`, `streetViewControlEnabled`, `webCameraControlEnabled`, and `webCameraControlPosition`.
+
 ## 0.3.1
 
 * Update google_maps_flutter to 2.19.0.
