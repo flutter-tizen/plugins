@@ -51,6 +51,11 @@ class FlutterWebRTCBase {
 
   virtual scoped_refptr<RTCMediaTrack> MediaTrackForId(const std::string& id);
 
+  // Looks up |id| among the remote tracks of |peer_connection_id| and the local
+  // tracks, since remote track ids are not unique across connections.
+  scoped_refptr<RTCMediaTrack> MediaTrackForId(
+      const std::string& id, const std::string& peer_connection_id);
+
   std::string GenerateUUID();
 
   RTCPeerConnection* PeerConnectionForId(const std::string& id);

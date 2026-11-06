@@ -46,7 +46,7 @@ void FlutterWebRTCBase::RemovePeerConnectionForId(const std::string& id) {
   if (it != peerconnections_.end()) peerconnections_.erase(it);
 }
 
-scoped_refptr<RTCMediaTrack> FlutterWebRTCBase ::MediaTrackForId(
+scoped_refptr<RTCMediaTrack> FlutterWebRTCBase::MediaTrackForId(
     const std::string& id) {
   auto it = local_tracks_.find(id);
 
@@ -59,6 +59,16 @@ scoped_refptr<RTCMediaTrack> FlutterWebRTCBase ::MediaTrackForId(
   }
 
   return nullptr;
+}
+
+scoped_refptr<RTCMediaTrack> FlutterWebRTCBase::MediaTrackForId(
+    const std::string& id, const std::string& peer_connection_id) {
+  auto pco = PeerConnectionObserversForId(peer_connection_id);
+  if (!pco) return MediaTrackForId(id);
+  auto track = pco->MediaTrackForId(id);
+  if (track) return track;
+  auto local = local_tracks_.find(id);
+  return local != local_tracks_.end() ? local->second : nullptr;
 }
 
 void FlutterWebRTCBase::RemoveMediaTrackForId(const std::string& id) {
