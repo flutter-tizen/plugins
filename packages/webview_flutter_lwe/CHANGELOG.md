@@ -1,6 +1,7 @@
-## NEXT
+## 0.6.1
 
 * Bind the integration test server to the loopback address.
+* Fix a webview that stops updating after its working buffer is released.
 
 ## 0.6.0
 

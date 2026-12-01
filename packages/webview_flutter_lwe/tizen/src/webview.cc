@@ -594,6 +594,9 @@ void WebView::InitWebView() {
   auto on_prepare_image = [this]() -> LWE::WebContainer::ExternalImageInfo {
     std::lock_guard<std::mutex> lock(mutex_);
     LWE::WebContainer::ExternalImageInfo result;
+    if (working_surface_ && !working_surface_->Surface()) {
+      working_surface_ = nullptr;
+    }
     if (!working_surface_) {
       working_surface_ = tbm_pool_->GetAvailableBuffer();
     }

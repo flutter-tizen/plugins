@@ -21,7 +21,7 @@ This package is not an _endorsed_ implementation of `webview_flutter`. Therefore
 ```yaml
 dependencies:
   webview_flutter: ^4.14.1
-  webview_flutter_lwe: ^0.6.0
+  webview_flutter_lwe: ^0.6.1
 ```
 
 ## Example
