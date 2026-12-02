@@ -1,3 +1,7 @@
+## 0.6.2
+
+* Update lightweight web engine (1.6.1).
+
 ## 0.6.1
 
 * Bind the integration test server to the loopback address.
