@@ -7,6 +7,8 @@
 * Fix map events being dropped when the reported coordinates are integers.
 * Fix cluster managers passed to the initial `GoogleMap` being ignored.
 * Fix `Cluster.markerIds` holding internal ids instead of the markers' `MarkerId`s.
+* Update `webview_flutter` to ^4.14.1.
+* Update `webview_flutter_lwe` to ^0.6.2.
 
 ## 0.3.0
 
