@@ -61,6 +61,8 @@ Note that if you play dash streams, please add dash format when creating the pla
       formatHint: VideoFormat.dash);
 ```
 
+Note that to play HLS streams, the app must be signed with a [partner-level certificate](https://docs.tizen.org/application/dotnet/get-started/certificates/creating-certificates).
+
 ### Example
 
 ```dart
