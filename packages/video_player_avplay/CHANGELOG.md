@@ -1,3 +1,7 @@
+## 0.8.24
+
+* Update README regarding HLS playback.
+
 ## 0.8.23
 
 * Use the Tizen Core display API on Tizen 11.0 and later.
