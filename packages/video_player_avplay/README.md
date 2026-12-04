@@ -12,7 +12,7 @@ To use this package, add `video_player_avplay` as a dependency in your `pubspec.
 
 ```yaml
 dependencies:
-  video_player_avplay: ^0.8.23
+  video_player_avplay: ^0.8.24
 ```
 
 Then you can import `video_player_avplay` in your Dart code:
@@ -60,6 +60,8 @@ Note that if you play dash streams, please add dash format when creating the pla
       'https://xxx.mpd',
       formatHint: VideoFormat.dash);
 ```
+
+Note that to play HLS streams, the app must be signed with a [partner-level certificate](https://docs.tizen.org/application/dotnet/get-started/certificates/creating-certificates).
 
 ### Example
 
