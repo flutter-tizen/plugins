@@ -1,3 +1,7 @@
+## 1.2.1
+
+* Return null instead of an error when Wi-Fi is not connected.
+
 ## 1.2.0
 
 * Update network_info_plus to 8.2.1.

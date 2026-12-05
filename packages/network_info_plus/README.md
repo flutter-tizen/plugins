@@ -11,7 +11,7 @@ This package is not an _endorsed_ implementation of `network_info_plus`. Therefo
 ```yaml
 dependencies:
   network_info_plus: ^8.2.1
-  network_info_plus_tizen: ^1.2.0
+  network_info_plus_tizen: ^1.2.1
 ```
 
 Then you can import `network_info_plus` in your Dart code:
