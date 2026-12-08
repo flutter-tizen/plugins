@@ -1,3 +1,7 @@
+## 0.3.2
+
+- Fix `getProgress` returning a stale value right after `onLoadStop`.
+
 ## 0.3.1
 
 - Fix a build error in debug mode on Tizen 11.0.

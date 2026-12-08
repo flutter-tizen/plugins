@@ -115,6 +115,7 @@ class WebView : public PlatformView, public WebViewBackend::Delegate {
   bool texture_registered_ = false;
   bool disposed_ = false;
   bool is_programmatic_navigation_ = false;
+  bool load_finished_ = false;
   bool is_navigation_cancelled_ = false;
   std::string committed_url_;
   std::string url_before_navigation_;
