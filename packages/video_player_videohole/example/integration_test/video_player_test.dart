@@ -46,7 +46,7 @@ void main() {
       expect(controller.value.isPlaying, false);
       // The WebM version has a slightly different duration than the MP4.
       expect(
-        controller.value.duration,
+        controller.value.duration.end,
         const Duration(seconds: 7, milliseconds: kIsWeb ? 544 : 540),
       );
     });
@@ -61,7 +61,7 @@ void main() {
       // Live streams should have either a positive duration or C.TIME_UNSET if the duration is unknown
       // See https://exoplayer.dev/doc/reference/com/google/android/exoplayer2/Player.html#getDuration--
       expect(
-        networkController.value.duration,
+        networkController.value.duration.end,
         (Duration duration) => duration != Duration.zero,
       );
     }, skip: kIsWeb);
@@ -121,7 +121,7 @@ void main() {
       await controller.play();
       await tester.pumpAndSettle(_playDuration);
       expect(controller.value.isPlaying, false);
-      expect(controller.value.position, controller.value.duration);
+      expect(controller.value.position, controller.value.duration.end);
 
       await controller.seekTo(timeBeforeEnd);
       await tester.pumpAndSettle(_playDuration);
@@ -143,14 +143,14 @@ void main() {
       await controller.play();
       await tester.pumpAndSettle(_playDuration);
       expect(controller.value.isPlaying, false);
-      expect(controller.value.position, controller.value.duration);
+      expect(controller.value.position, controller.value.duration.end);
 
       await controller.play();
       await tester.pumpAndSettle(_playDuration);
 
       expect(
         controller.value.position,
-        lessThanOrEqualTo(controller.value.duration),
+        lessThanOrEqualTo(controller.value.duration.end),
       );
     });
 
@@ -163,13 +163,14 @@ void main() {
           return true;
         }
 
+        final Future<bool> startedFuture = started();
         await tester.pumpWidget(
           Material(
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: Center(
                 child: FutureBuilder<bool>(
-                  future: started(),
+                  future: startedFuture,
                   builder: (
                     BuildContext context,
                     AsyncSnapshot<bool> snapshot,
@@ -189,6 +190,8 @@ void main() {
           ),
         );
 
+        // NOTE: pumpAndSettle() does not wait for platform calls to complete.
+        await startedFuture;
         await tester.pumpAndSettle();
         expect(controller.value.isPlaying, true);
       },
@@ -281,13 +284,9 @@ void main() {
       expect(controller.value.isInitialized, true);
       expect(controller.value.position, Duration.zero);
       expect(controller.value.isPlaying, false);
-      // Due to the duration calculation accurancy between platforms,
-      // the milliseconds on Web will be a slightly different from natives.
-      // The audio was made with 44100 Hz, 192 Kbps CBR, and 32 bits.
-      expect(
-        controller.value.duration,
-        const Duration(seconds: 5, milliseconds: kIsWeb ? 42 : 41),
-      );
+      // NOTE: The Tizen player reports 5000 ms for this MP3, while other platforms
+      // report 5041 ms due to differences in duration calculation.
+      expect(controller.value.duration.end, const Duration(seconds: 5));
     });
 
     testWidgets('can be played', (WidgetTester tester) async {
