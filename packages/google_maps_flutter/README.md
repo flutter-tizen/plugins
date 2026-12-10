@@ -21,7 +21,7 @@ This package is not an _endorsed_ implementation of `google_maps_flutter`. There
 ```yaml
 dependencies:
   google_maps_flutter: ^2.19.0
-  google_maps_flutter_tizen: ^0.3.1
+  google_maps_flutter_tizen: ^0.4.0
 ```
 
 For detailed usage, see https://pub.dev/packages/google_maps_flutter#sample-usage.

@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 // ignore_for_file: public_member_api_docs
+
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -53,7 +54,7 @@ class MapIdBodyState extends State<MapIdBody> {
       onMapCreated: _onMapCreated,
       initialCameraPosition: const CameraPosition(target: _kMapCenter, zoom: 7.0),
       key: _key,
-      cloudMapId: _mapId,
+      mapId: _mapId,
     );
 
     final columnChildren = <Widget>[

@@ -1,3 +1,14 @@
+## 0.4.0
+
+* Add support for `mapTypeControlEnabled`, `fullscreenControlEnabled`, `streetViewControlEnabled`, `webCameraControlEnabled`, `webCameraControlPosition`, `webGestureHandling`, and `fortyFiveDegreeImageryEnabled`.
+* Fix `consumeTapEvents` for circles, polygons, and polylines.
+* Fix initial map objects being added to the map twice.
+* Fix `onMapCreated` never being called when a map tile request stalls or fails.
+* Fix map events being dropped when the reported coordinates are integers.
+* Fix cluster managers passed to the initial `GoogleMap` being ignored.
+* Fix `Cluster.markerIds` holding internal ids instead of the markers' `MarkerId`s.
+* Update the example app to match `google_maps_flutter` 2.19.0.
+
 ## 0.3.1
 
 * Update google_maps_flutter to 2.19.0.
