@@ -227,9 +227,8 @@ std::function<void()> EwkWebViewBackend::PrepareTeardown(
 }
 
 void EwkWebViewBackend::Offset(double left, double top) {
-  left_ = left;
   top_ = top;
-  evas_object_move(view_, static_cast<int>(left_), static_cast<int>(top_));
+  evas_object_move(view_, static_cast<int>(left), static_cast<int>(top));
 }
 
 void EwkWebViewBackend::Resize(double width, double height) {
@@ -265,7 +264,7 @@ void EwkWebViewBackend::SendTouchEvent(int event_type, double x, double y) {
   Eina_List* points = 0;
   Ewk_Touch_Point* point = new Ewk_Touch_Point;
   point->id = 0;
-  point->x = x + left_;
+  point->x = x;
   point->y = y + top_;
   point->state = state;
   points = eina_list_append(points, point);
@@ -291,7 +290,7 @@ void EwkWebViewBackend::SendMouseEvent(int event_type, int button_type,
       break;
   }
 
-  int px = x + left_;
+  int px = x;
   int py = y + top_;
 
   if (event_type == 0) {

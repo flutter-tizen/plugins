@@ -114,7 +114,6 @@ class EwkWebViewBackend : public WebViewBackend {
   Delegate* delegate_;
   Evas_Object* view_ = nullptr;
   void* window_ = nullptr;
-  double left_ = 0.0;
   double top_ = 0.0;
   bool has_navigation_delegate_ = false;
   bool scrollbar_enabled_ = true;
