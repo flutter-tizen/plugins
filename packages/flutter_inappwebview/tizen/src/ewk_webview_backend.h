@@ -108,7 +108,6 @@ class EwkWebViewBackend : public WebViewBackend {
 
   Delegate* delegate_;
   Evas_Object* view_ = nullptr;
-  double left_ = 0.0;
   double top_ = 0.0;
   Ewk_Mouse_Button_Type mouse_button_type_ = (Ewk_Mouse_Button_Type)0;
 };
