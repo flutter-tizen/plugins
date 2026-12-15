@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -372,47 +373,32 @@ void main() {
   });
 
   group('video tracks', () {
-    late HttpServer server;
+    late Isolate serverIsolate;
+    late int serverPort;
 
     setUpAll(() async {
       final Uint8List segment = (await rootBundle.load(
         'assets/hls_segment.ts',
       )).buffer.asUint8List();
-      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      unawaited(
-        server.forEach((HttpRequest request) {
-          switch (request.uri.path) {
-            case '/master.m3u8':
-              request.response.write(
-                '#EXTM3U\n'
-                '#EXT-X-STREAM-INF:BANDWIDTH=200000,RESOLUTION=320x180\n'
-                'low.m3u8\n'
-                '#EXT-X-STREAM-INF:BANDWIDTH=400000,RESOLUTION=640x360\n'
-                'high.m3u8\n',
-              );
-            case '/low.m3u8' || '/high.m3u8':
-              request.response.write(
-                '#EXTM3U\n'
-                '#EXT-X-TARGETDURATION:1\n'
-                '#EXTINF:1.0,\n'
-                'segment.ts\n'
-                '#EXT-X-ENDLIST\n',
-              );
-            case '/segment.ts':
-              request.response.add(segment);
-            default:
-              request.response.statusCode = HttpStatus.notFound;
-          }
-          request.response.close();
-        }),
-      );
+      // The UI isolate shares the platform thread, which the player blocks
+      // while preparing, so serve the stream from a separate isolate.
+      final portReceiver = ReceivePort();
+      serverIsolate = await Isolate.spawn(_serveHls, (
+        portReceiver.sendPort,
+        segment,
+      ), onError: portReceiver.sendPort);
+      final Object? message = await portReceiver.first;
+      if (message is! int) {
+        throw StateError('HLS server failed to start: $message');
+      }
+      serverPort = message;
     });
 
-    tearDownAll(() => server.close(force: true));
+    tearDownAll(() => serverIsolate.kill());
 
     test('can select a video track and restore automatic selection', () async {
       controller = VideoPlayerController.networkUrl(
-        Uri.parse('http://${server.address.address}:${server.port}/master.m3u8'),
+        Uri.parse('http://127.0.0.1:$serverPort/master.m3u8'),
       );
       await controller.initialize();
 
@@ -440,4 +426,41 @@ void main() {
       expect(await controller.getVideoTracks(), isEmpty);
     });
   });
+}
+
+Future<void> _serveHls((SendPort, Uint8List) args) async {
+  final (SendPort sendPort, Uint8List segment) = args;
+  final HttpServer server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  sendPort.send(server.port);
+  await for (final HttpRequest request in server) {
+    switch (request.uri.path) {
+      case '/master.m3u8':
+        request.response.write(
+          '#EXTM3U\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=200000,RESOLUTION=320x180\n'
+          'low.m3u8\n'
+          '#EXT-X-STREAM-INF:BANDWIDTH=400000,RESOLUTION=640x360\n'
+          'high.m3u8\n',
+        );
+      case '/low.m3u8' || '/high.m3u8':
+        request.response.write(
+          '#EXTM3U\n'
+          '#EXT-X-TARGETDURATION:1\n'
+          '#EXTINF:1.0,\n'
+          'segment.ts\n'
+          '#EXT-X-DISCONTINUITY\n'
+          '#EXTINF:1.0,\n'
+          'segment.ts\n'
+          '#EXT-X-DISCONTINUITY\n'
+          '#EXTINF:1.0,\n'
+          'segment.ts\n'
+          '#EXT-X-ENDLIST\n',
+        );
+      case '/segment.ts':
+        request.response.add(segment);
+      default:
+        request.response.statusCode = HttpStatus.notFound;
+    }
+    unawaited(request.response.close());
+  }
 }
