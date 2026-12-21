@@ -99,4 +99,12 @@ void main() {
       expect(all.length, 2);
     });
   });
+
+  group('Upgrade status', () {
+    test('checkUpgradeStatus returns unsupported on Tizen', () async {
+      final status = await _storage.checkUpgradeStatus();
+      expect(status, SecureStorageUpgradeStatus.unsupported);
+      expect(status.hasDataLoss, isFalse);
+    });
+  });
 }

@@ -10,8 +10,8 @@ This package is not an _endorsed_ implementation of `flutter_secure_storage`. Th
 
 ```yaml
 dependencies:
-  flutter_secure_storage: ^11.0.0
-  flutter_secure_storage_tizen: ^0.1.6
+  flutter_secure_storage: ^11.2.0
+  flutter_secure_storage_tizen: ^0.1.7
 ```
 
 Then you can import `flutter_secure_storage` in your Dart code:
@@ -21,4 +21,17 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 ```
 
 For detailed usage, see https://pub.dev/packages/flutter_secure_storage#getting-started.
+
+## Supported APIs
+
+- [x] `write`
+- [x] `read`
+- [x] `containsKey`
+- [x] `delete`
+- [x] `readAll`
+- [x] `deleteAll`
+- [x] `registerListener` / `unregisterListener` / `unregisterAllListenersForKey` / `unregisterAllListeners`
+- [ ] `onCupertinoProtectedDataAvailabilityChanged` (iOS/macOS-only)
+- [ ] `isCupertinoProtectedDataAvailable` (iOS/macOS-only)
+- [ ] `checkUpgradeStatus` (Android-only)
 
