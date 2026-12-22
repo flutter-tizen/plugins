@@ -2,7 +2,7 @@ name: flutter_secure_storage_tizen
 description: Tizen implementation of the flutter_secure_storage plugin.
 homepage: https://github.com/flutter-tizen/plugins
 repository: https://github.com/flutter-tizen/plugins/tree/main/packages/flutter_secure_storage
-version: 0.1.6
+version: 0.1.7
 
 environment:
   sdk: ^3.8.0
@@ -19,7 +19,7 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_secure_storage_platform_interface: ^2.0.3
+  flutter_secure_storage_platform_interface: ^2.1.1
 
 dev_dependencies:
   flutter_test:

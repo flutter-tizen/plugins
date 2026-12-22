@@ -1,3 +1,8 @@
+## 0.1.7
+
+* Update flutter_secure_storage to 11.2.0.
+* Update flutter_secure_storage_platform_interface to 2.1.1.
+
 ## 0.1.6
 
 * Update flutter_secure_storage to 11.0.0.
