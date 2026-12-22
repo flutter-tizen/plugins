@@ -59,7 +59,9 @@ class NetworkInfoPlusTizenPlugin : public flutter::Plugin {
     ret = wifi_manager_get_connected_ap(wifi_manager, &current_ap);
     if (ret != WIFI_MANAGER_ERROR_NONE) {
       wifi_manager_deinitialize(wifi_manager);
-      last_error_ = ret;
+      if (ret != WIFI_MANAGER_ERROR_NO_CONNECTION) {
+        last_error_ = ret;
+      }
       return std::string();
     }
 
@@ -102,6 +104,7 @@ class NetworkInfoPlusTizenPlugin : public flutter::Plugin {
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
     const auto &method_name = method_call.method_name();
 
+    last_error_ = TIZEN_ERROR_NONE;
     std::string value;
     if (method_name == "wifiName") {
       value = GetWifiInfo(WifiInfoType::kESSID);
@@ -128,8 +131,12 @@ class NetworkInfoPlusTizenPlugin : public flutter::Plugin {
     }
 
     if (value.empty()) {
-      result->Error(std::to_string(last_error_),
-                    get_error_message(last_error_));
+      if (last_error_ != TIZEN_ERROR_NONE) {
+        result->Error(std::to_string(last_error_),
+                      get_error_message(last_error_));
+      } else {
+        result->Success();
+      }
       return;
     }
     result->Success(flutter::EncodableValue(value));

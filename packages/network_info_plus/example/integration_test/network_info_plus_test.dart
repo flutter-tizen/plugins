@@ -24,4 +24,14 @@ void main() {
     expect(networkInfo.getWifiGatewayIP(), isNotNull);
     expect(networkInfo.getWifiBroadcast(), isNotNull);
   });
+
+  test('getters complete without an error', () async {
+    await expectLater(networkInfo.getWifiName(), completes);
+    await expectLater(networkInfo.getWifiBSSID(), completes);
+    await expectLater(networkInfo.getWifiIP(), completes);
+    await expectLater(networkInfo.getWifiIPv6(), completes);
+    await expectLater(networkInfo.getWifiSubmask(), completes);
+    await expectLater(networkInfo.getWifiGatewayIP(), completes);
+    await expectLater(networkInfo.getWifiBroadcast(), completes);
+  });
 }
