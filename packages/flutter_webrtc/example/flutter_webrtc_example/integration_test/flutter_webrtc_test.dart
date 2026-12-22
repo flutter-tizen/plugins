@@ -151,6 +151,75 @@ void main() {
       await pc1.close();
       await pc2.close();
     }, timeout: const Timeout(Duration(seconds: 10)));
+
+    test('setVolume finds a remote audio track', () async {
+      final pc1 = await createPeerConnection(_kConfig);
+      final pc2 = await createPeerConnection(_kConfig);
+      final remoteTrack = Completer<MediaStreamTrack>();
+      pc2.onTrack = (RTCTrackEvent event) {
+        if (!remoteTrack.isCompleted) {
+          remoteTrack.complete(event.track);
+        }
+      };
+      await pc1.addTransceiver(
+        kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
+        init: RTCRtpTransceiverInit(direction: TransceiverDirection.SendOnly),
+      );
+      await _negotiate(pc1, pc2);
+
+      final track = await remoteTrack.future;
+      expect(track.kind, 'audio');
+      await expectLater(Helper.setVolume(0.5, track), completes);
+      await pc1.close();
+      await pc2.close();
+    }, timeout: const Timeout(Duration(seconds: 10)));
+
+    test('setVolume finds a remote track on its own peer connection', () async {
+      Future<MediaStreamTrack> receive(
+        RTCRtpMediaType kind,
+        List<RTCPeerConnection> pcs,
+      ) async {
+        final sender = await createPeerConnection(_kConfig);
+        final receiver = await createPeerConnection(_kConfig);
+        pcs.addAll([sender, receiver]);
+        final remoteTrack = Completer<MediaStreamTrack>();
+        receiver.onTrack = (RTCTrackEvent event) {
+          if (!remoteTrack.isCompleted) {
+            remoteTrack.complete(event.track);
+          }
+        };
+        await sender.addTransceiver(
+          kind: kind,
+          init: RTCRtpTransceiverInit(direction: TransceiverDirection.SendOnly),
+        );
+        sender.onIceCandidate = (c) => receiver.addCandidate(c);
+        receiver.onIceCandidate = (c) => sender.addCandidate(c);
+        final offer = await sender.createOffer();
+        await sender.setLocalDescription(offer);
+        // Give both remote tracks the same id.
+        final sdp = offer.sdp!.replaceAllMapped(
+          RegExp(r'msid:(\S+) \S+'),
+          (m) => 'msid:${m[1]} same-track-id',
+        );
+        await receiver.setRemoteDescription(
+          RTCSessionDescription(sdp, offer.type),
+        );
+        final answer = await receiver.createAnswer();
+        await receiver.setLocalDescription(answer);
+        await sender.setRemoteDescription(answer);
+        return remoteTrack.future;
+      }
+
+      final pcs = <RTCPeerConnection>[];
+      final video = await receive(RTCRtpMediaType.RTCRtpMediaTypeVideo, pcs);
+      final audio = await receive(RTCRtpMediaType.RTCRtpMediaTypeAudio, pcs);
+      expect(video.id, audio.id);
+
+      await expectLater(Helper.setVolume(0.5, audio), completes);
+      for (final pc in pcs) {
+        await pc.close();
+      }
+    }, timeout: const Timeout(Duration(seconds: 10)));
   });
 
   group('getUserMedia', () {
@@ -175,6 +244,19 @@ void main() {
       },
       timeout: const Timeout(Duration(seconds: 10)),
     );
+
+    test('setVolume finds a local track through its sender', () async {
+      final pc = await createPeerConnection(_kConfig);
+      final stream = await navigator.mediaDevices.getUserMedia(
+        <String, dynamic>{'audio': true, 'video': false},
+      );
+      await pc.addTrack(stream.getAudioTracks().first, stream);
+
+      final senders = await pc.getSenders();
+      await expectLater(Helper.setVolume(0.5, senders.first.track!), completes);
+      await stream.dispose();
+      await pc.close();
+    }, timeout: const Timeout(Duration(seconds: 10)));
   });
 
   group('RTCDataChannel', () {

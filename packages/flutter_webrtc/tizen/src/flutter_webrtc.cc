@@ -426,7 +426,8 @@ void FlutterWebRTC::HandleMethodCall(
         GetValue<EncodableMap>(*method_call.arguments());
     const std::string track_id = findString(params, "trackId");
     const EncodableValue enable = findEncodableValue(params, "enabled");
-    scoped_refptr<RTCMediaTrack> track = MediaTrackForId(track_id);
+    scoped_refptr<RTCMediaTrack> track =
+        MediaTrackForId(track_id, findString(params, "peerConnectionId"));
     if (track != nullptr) {
       track->set_enabled(GetValue<bool>(enable));
     }
@@ -545,7 +546,8 @@ void FlutterWebRTC::HandleMethodCall(
       return;
     }
 
-    scoped_refptr<RTCMediaTrack> track = MediaTrackForId(trackId);
+    scoped_refptr<RTCMediaTrack> track =
+        MediaTrackForId(trackId, findString(params, "peerConnectionId"));
     if (track == nullptr) {
       result->Error("setVolume", "setVolume() Unable to find provided track");
       return;
@@ -1019,7 +1021,8 @@ void FlutterWebRTC::HandleMethodCall(
     }
 
     const std::string trackId = findString(params, "trackId");
-    scoped_refptr<RTCMediaTrack> track = MediaTrackForId(trackId);
+    scoped_refptr<RTCMediaTrack> track =
+        MediaTrackForId(trackId, findString(params, "peerConnectionId"));
     if (track == nullptr) {
       result->Error("captureFrame", "captureFrame() track is null");
       return;
