@@ -9,8 +9,20 @@
 
 #include "webview_backend.h"
 
+enum class BackendKind {
+  // NOTE: Tizen 9.0 and below. Unlike kEwk (Tizen 10.0), the engine does not
+  // subtract the web view's left offset from touch points.
+  // See https://github.com/flutter-tizen/plugins/pull/1231.
+  kEwkLegacy,
+  kEwk,
+  kEwkWrapper,
+  kWvStandalone,
+};
+
 class WebViewBackendFactory {
  public:
+  static BackendKind GetBackend();
+
   static std::unique_ptr<WebViewBackend> Create(
       WebViewBackend::Delegate* delegate);
 
