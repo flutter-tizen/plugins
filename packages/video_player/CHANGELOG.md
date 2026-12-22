@@ -1,3 +1,7 @@
+## NEXT
+
+* Update 1 integration test case to fix flakiness.
+
 ## 2.7.0
 
 * Increase the minimum Tizen version to 6.0.
