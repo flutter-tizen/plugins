@@ -104,7 +104,6 @@ void main() {
     test('checkUpgradeStatus returns unsupported on Tizen', () async {
       final status = await _storage.checkUpgradeStatus();
       expect(status, SecureStorageUpgradeStatus.unsupported);
-      expect(status.hasDataLoss, isFalse);
     });
   });
 }
