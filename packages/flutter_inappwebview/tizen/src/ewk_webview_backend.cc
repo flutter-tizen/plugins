@@ -14,6 +14,7 @@
 
 #include "buffer_pool.h"
 #include "log.h"
+#include "webview_backend_factory.h"
 
 namespace {
 
@@ -259,7 +260,10 @@ void EwkWebViewBackend::SendTouchEvent(int event_type, double x, double y) {
   Eina_List* points = 0;
   Ewk_Touch_Point* point = new Ewk_Touch_Point;
   point->id = 0;
-  point->x = static_cast<int>(std::round(x + left_));
+  point->x = static_cast<int>(
+      std::round(WebViewBackendFactory::GetBackend() == BackendKind::kEwkLegacy
+                     ? x
+                     : x + left_));
   point->y = static_cast<int>(std::round(y + top_));
   point->state = state;
   points = eina_list_append(points, point);

@@ -15,8 +15,6 @@
 
 namespace {
 
-enum class BackendKind { kEwk, kEwkWrapper, kWvStandalone };
-
 BackendKind DefaultBackendForPlatform() {
   int major = 0, minor = 0;
   char* value = nullptr;
@@ -34,17 +32,25 @@ BackendKind DefaultBackendForPlatform() {
   if (major == 10 && minor >= 1) {
     return BackendKind::kEwkWrapper;
   }
+  if (major < 10) {
+    return BackendKind::kEwkLegacy;
+  }
   return BackendKind::kEwk;
 }
 
 BackendKind GetSelectedBackend() {
-  static const BackendKind kind = DefaultBackendForPlatform();
-  return kind;
+  BackendKind kind = WebViewBackendFactory::GetBackend();
+  return kind == BackendKind::kEwkLegacy ? BackendKind::kEwk : kind;
 }
 
 bool g_wv_engine_initialized = false;
 
 }  // namespace
+
+BackendKind WebViewBackendFactory::GetBackend() {
+  static const BackendKind kind = DefaultBackendForPlatform();
+  return kind;
+}
 
 std::unique_ptr<WebViewBackend> WebViewBackendFactory::Create(
     WebViewBackend::Delegate* delegate) {

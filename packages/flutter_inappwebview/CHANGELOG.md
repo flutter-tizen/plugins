@@ -1,3 +1,7 @@
+## 0.3.3
+
+- Fix tap position of web views not at the left edge of the screen.
+
 ## 0.3.2
 
 - Fix `getProgress` returning a stale value right after `onLoadStop`.
